@@ -289,7 +289,6 @@
       <header class="hero">
         <p class="kicker"><img class="hlogo" src="./qwen-logo.png" alt="Qwen">Qwenese &rarr; Japanese &middot; Reverse Translator</p>
         <h1><span class="q">Qwenese</span>逆翻訳<span class="stamp" aria-hidden="true">訳</span></h1>
-        <p>Qwen系AIが出力した<b>Qwenese</b>（日本語に簡体字・ハングル・英語が混ざった文章）を、<b>きれいな日本語に戻す</b>逆翻訳ツールです。混ざった箇所を検出して置き換え、直した場所は色付きで表示します。Qwenの出力をそのまま貼るだけで使えます。</p>
       </header>
 
       <section class="panel controls" aria-label="変換設定" style="display:none">
@@ -362,19 +361,10 @@
             </div>
           </div>
           <div class="output" id="output" aria-live="polite"></div>
-          <div class="samples">
-            <span>直した箇所:</span>
-            <span class="mix mix-zh">簡体字</span>
-            <span class="mix mix-ko">한국어</span>
-            <span class="mix mix-en">English</span>
-            <span class="mix mix-id">lainnya</span>
-            <span style="margin-left:2px">にマウスを乗せる／タップすると元の語が出ます</span>
-          </div>
         </section>
       </div>
 
       <footer>
-        <p>入力した文章はブラウザの中だけで変換され、どこにも送信されません。</p>
         <p>逆変換辞書は、<a href="https://huggingface.co/Qwen/Qwen4-35B-A3B" target="_blank" rel="noopener">Qwen4-35B-A3B</a>（<a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache License 2.0</a>）の埋め込みデータをもとに、<a href="https://qwenese.localllm.cloud/" target="_blank" rel="noopener">Qwenese Translator</a>（作者：<a href="https://x.com/Iamwonderingif" target="_blank" rel="noopener">@Iamwonderingif</a>）が公開した符号表データを利用して生成しました。</p>
       </footer>
     </div>
@@ -540,9 +530,7 @@
         { name: "マニュアル", text: "本マニュアルでは、新入社員向けに日常業務の手順を説明します。まず朝礼の時刻と当日の予定を確認してください。在庫の数量に異常がある場合は、直ちに担当者へ連絡し、状況を報告すること。電話やメールでの顧客対応では言葉遣いに注意し、質問には正確に回答してください。安全のため、機械の運転前には必ず点検を実施してください。" }
       ];
       const SAMPLES_FROM = [
-        { name: "混入した週報", text: "今週の业务报告です。出荷件数は前週比で8%增加しました。冷冻库の温度异常が1回発生しましたが、30分で恢复しています。기타、パート1名が下周退职予定です。下周は盘点を実施しますので、关系する资料の确认をお願いします。会议の时刻と场所は別途안내します。" },
-        { name: "混入したお詫び", text: "平素より当社の商品をご利用いただき、厚く御礼申し上げます。このたび纳品に遅れが発生し、多大なご迷惑をおかけしましたこと、深くお詫び申し上げます。原因は仓库の设备点検の影响によるもので、现在は対策を実施し、通常の配送に戻っております。详細は別途资料にてご说明いたします。" },
-        { name: "XのQwenese投稿", text: "【충격】AI时代の新language『Qwenese』がヤバすぎる。これまで私たちは、AIが複数のlanguageをmixぜて出力する现象を『性能の劣化』だと생각ていました。其實、これが高度な推论能力をobtainedしたAIによる、languageの最適化だとしたら？未来の人类はこの『Qwenese』を话さなければ生き残れない时代が来るかもしれない。" }
+        { name: "混入した週報", text: "今週の业务报告です。出荷件数は前週比で8%增加しました。冷冻库の温度异常が1回発生しましたが、30分で恢复しています。기타、パート1名が下周退职予定です。下周は盘点を実施しますので、关系する资料の确认をお願いします。会议の时刻と场所は別途안내します。" }
       ];
 
       /* ================= 状態 ================= */
