@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Qwenese変換</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --bg: #f6f4ee;
+        --panel: #fffef9;
+        --panel-2: #eceade;
+        --ink: #16130c;
+        --ink-2: #6b6455;
+        --line: #16130c;
+        --hair: #d8d2c2;
+        --accent: #cf1f0e;
+        --accent-ink: #fffef9;
+        --zh: #cf1f0e;
+        --ko: #1d4fbf;
+        --en: #0b7a5c;
+        --id: #c05e00;
+        --zh-bg: rgba(207, 31, 14, .10);
+        --ko-bg: rgba(29, 79, 191, .10);
+        --en-bg: rgba(11, 122, 92, .11);
+        --id-bg: rgba(192, 94, 0, .12);
+        --fix: #5b3df0;
+        --fix-bg: rgba(91, 61, 240, .10);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #131210;
+          --panel: #1c1b17;
+          --panel-2: #2a2822;
+          --ink: #f0ebdd;
+          --ink-2: #a79e8a;
+          --line: #f0ebdd;
+          --hair: #3a372e;
+          --accent: #ff4a33;
+          --accent-ink: #131210;
+          --zh: #ff6a58;
+          --ko: #7ba7ff;
+          --en: #4cc9a4;
+          --id: #ffb25e;
+          --zh-bg: rgba(255, 106, 88, .14);
+          --ko-bg: rgba(123, 167, 255, .14);
+          --en-bg: rgba(76, 201, 164, .13);
+          --id-bg: rgba(255, 178, 94, .14);
+          --fix: #b7a6ff;
+          --fix-bg: rgba(183, 166, 255, .14);
+        }
+      }
+      * { box-sizing: border-box; border-radius: 0 !important; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+        line-height: 1.7;
+      }
+      .wrap { max-width: 1060px; margin: 0 auto; padding: 0 18px 56px; }
+
+      /* ---------- header: editorial masthead ---------- */
+      header.hero {
+        border-top: 8px solid var(--ink);
+        border-bottom: 2px solid var(--ink);
+        padding: 26px 0 20px;
+        margin-bottom: 26px;
+        position: relative;
+      }
+      .kicker {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 11px; font-weight: 700;
+        letter-spacing: .28em; text-transform: uppercase;
+        color: var(--accent); margin: 0 0 10px;
+      }
+      header.hero h1 {
+        font-family: "Shippori Mincho", "Hiragino Mincho ProN", serif;
+        font-size: clamp(40px, 7vw, 64px);
+        font-weight: 800;
+        margin: 0 0 8px;
+        line-height: 1.05;
+        letter-spacing: .02em;
+      }
+      header.hero h1 .q { color: var(--accent); }
+      .stamp {
+        display: inline-grid; place-items: center;
+        width: 54px; height: 54px;
+        background: var(--accent); color: #fff;
+        font-family: "Shippori Mincho", serif; font-weight: 800; font-size: 26px;
+        transform: rotate(4deg);
+        vertical-align: 10px; margin-left: 14px;
+        user-select: none;
+      }
+      header.hero p { margin: 0; color: var(--ink-2); font-size: 14.5px; max-width: 44em; }
+      header.hero p b { color: var(--ink); }
+
+      .panel { background: var(--panel); border: 2px solid var(--line); }
+
+      /* ---------- controls ---------- */
+      .controls { padding: 18px; margin-bottom: 20px; }
+      .controls .row { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: flex-end; }
+      .controls .row + .row { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--hair); }
+      .seg { display: inline-flex; border: 2px solid var(--line); }
+      .seg button {
+        border: 0; background: transparent; color: var(--ink-2);
+        font: inherit; font-weight: 700; font-size: 14px;
+        padding: 8px 16px; cursor: pointer; min-height: 40px;
+      }
+      .seg button + button { border-left: 2px solid var(--line); }
+      .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+      .ctl-label {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 11px; font-weight: 700; letter-spacing: .18em;
+        color: var(--ink-2); margin-bottom: 7px; text-transform: uppercase;
+      }
+      .chips { display: flex; flex-wrap: wrap; gap: 0; }
+      .chip {
+        border: 1.5px solid var(--line); background: var(--panel); color: var(--ink);
+        font: inherit; font-size: 13.5px; font-weight: 700;
+        padding: 7px 14px; cursor: pointer; min-height: 40px; margin: 0 -1.5px 0 0;
+      }
+      .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+      .chip.toggle { background: transparent; color: var(--ink-2); border-style: dashed; }
+      .chip.toggle[aria-pressed="true"] { background: var(--panel-2); color: var(--ink); border-style: solid; }
+      .chip .dot { display: inline-block; width: 9px; height: 9px; margin-right: 7px; vertical-align: 0; }
+      .slider-box { flex: 1 1 260px; min-width: 220px; }
+      .slider-box .val { font-family: "IBM Plex Mono", monospace; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+      input[type="range"] { width: 100%; accent-color: var(--accent); height: 32px; cursor: pointer; }
+      .slider-scale { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-2); margin-top: -4px; }
+      .btn {
+        border: 2px solid var(--line); font: inherit; font-weight: 900; font-size: 14px;
+        padding: 8px 20px; cursor: pointer; min-height: 44px;
+        display: inline-flex; align-items: center; gap: 8px;
+        box-shadow: 4px 4px 0 var(--line);
+      }
+      .btn svg { width: 17px; height: 17px; flex: none; }
+      .btn-primary { background: var(--accent); color: var(--accent-ink); }
+      .btn-ghost { background: var(--panel-2); color: var(--ink); }
+      .btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--line); }
+
+      /* ---------- editor ---------- */
+      .editor { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+      @media (max-width: 840px) { .editor { grid-template-columns: 1fr; } }
+      .pane { display: flex; flex-direction: column; overflow: hidden; }
+      .pane-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        padding: 10px 16px; border-bottom: 2px solid var(--line);
+        background: var(--panel-2);
+      }
+      .pane-head h2 {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 12.5px; font-weight: 700; letter-spacing: .14em; margin: 0;
+      }
+      .pane-head .meta { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+      .pane-head .tools { display: flex; gap: 8px; }
+      .mini-btn {
+        border: 1.5px solid var(--line); background: var(--panel); color: var(--ink);
+        font: inherit; font-size: 12.5px; font-weight: 700;
+        padding: 5px 12px; cursor: pointer; min-height: 36px;
+        display: inline-flex; align-items: center; gap: 6px;
+      }
+      .mini-btn:hover { background: var(--ink); color: var(--bg); }
+      .mini-btn svg { width: 14px; height: 14px; }
+      textarea {
+        flex: 1; width: 100%; min-height: 300px; resize: vertical;
+        border: 0; outline: none; background: transparent; color: var(--ink);
+        font: inherit; font-size: 16px; line-height: 1.9;
+        padding: 14px 16px 16px;
+      }
+      .output {
+        flex: 1; min-height: 300px; padding: 14px 16px 16px;
+        font-size: 16px; line-height: 1.9; white-space: pre-wrap; word-break: break-word;
+      }
+      .output:empty::before { content: "ここに変換結果が出ます"; color: var(--ink-2); }
+      .samples { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 14px; align-items: center; }
+      .samples span { font-size: 12px; color: var(--ink-2); margin-right: 2px; }
+      .sample-btn {
+        border: 0; border-bottom: 2px solid var(--line); background: transparent; color: var(--ink);
+        font: inherit; font-size: 12.5px; font-weight: 700;
+        padding: 4px 4px; cursor: pointer; min-height: 36px;
+      }
+      .sample-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+      .mix { padding: 0 1px; font-weight: 700; }
+      .mix-zh { background: var(--zh-bg); color: var(--zh); box-shadow: inset 0 -2px 0 var(--zh); }
+      .mix-ko { background: var(--ko-bg); color: var(--ko); box-shadow: inset 0 -2px 0 var(--ko); }
+      .mix-en { background: var(--en-bg); color: var(--en); box-shadow: inset 0 -2px 0 var(--en); }
+      .mix-id { background: var(--id-bg); color: var(--id); box-shadow: inset 0 -2px 0 var(--id); }
+      .mix-fix { background: var(--fix-bg); color: var(--fix); box-shadow: inset 0 -2px 0 var(--fix); }
+
+      /* ---------- stats ---------- */
+      .stats { margin-top: 20px; padding: 18px; }
+      .stats .grid { display: flex; flex-wrap: wrap; gap: 18px 40px; align-items: flex-end; }
+      .stat .num {
+        font-family: "Shippori Mincho", serif;
+        font-size: 40px; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums;
+      }
+      .stat .num small { font-size: 16px; font-weight: 700; }
+      .stat .cap { font-family: "IBM Plex Mono", monospace; font-size: 11px; letter-spacing: .12em; color: var(--ink-2); font-weight: 700; margin-top: 4px; }
+      .lang-counts { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13.5px; font-weight: 700; }
+      .lang-counts .dot { display: inline-block; width: 9px; height: 9px; margin-right: 6px; }
+      .heat-wrap { margin-top: 16px; }
+      .heat-cap { font-family: "IBM Plex Mono", monospace; font-size: 11.5px; letter-spacing: .08em; color: var(--ink-2); font-weight: 700; margin-bottom: 6px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; }
+      .heat { position: relative; height: 14px; background: var(--panel-2); border: 1.5px solid var(--line); overflow: hidden; }
+      .heat i { position: absolute; top: 0; bottom: 0; min-width: 2px; }
+      .heat .h-zh { background: var(--zh); } .heat .h-ko { background: var(--ko); }
+      .heat .h-en { background: var(--en); } .heat .h-id { background: var(--id); }
+      .heat .h-fix { background: var(--fix); }
+
+      /* ---------- about ---------- */
+      .about { margin-top: 36px; border-top: 2px solid var(--ink); padding-top: 22px; }
+      .about h2 { font-family: "Shippori Mincho", serif; font-size: 24px; font-weight: 800; margin: 0 0 12px; }
+      .about p { margin: 0 0 10px; font-size: 14.5px; color: var(--ink-2); max-width: 52em; }
+      .about p b, .about li b { color: var(--ink); }
+      .about ul { margin: 0 0 10px; padding-left: 1.3em; font-size: 14.5px; color: var(--ink-2); }
+      .about li { margin-bottom: 4px; }
+      .about a { color: var(--accent); }
+      .src { font-size: 12.5px; }
+      footer { margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--hair); font-family: "IBM Plex Mono", monospace; font-size: 11.5px; letter-spacing: .06em; color: var(--ink-2); }
+
+      .toast {
+        position: fixed; left: 50%; bottom: calc(24px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+        background: var(--ink); color: var(--bg); font-size: 13.5px; font-weight: 700;
+        padding: 10px 20px; transition: opacity .18s, transform .18s; z-index: 10;
+        border: 2px solid var(--bg);
+      }
+      .toast.show { opacity: 1; transform: translate(-50%, 0); }
+      .hidden { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <p class="kicker">Japanese &rarr; Qwenese &middot; Converter</p>
+        <h1><span class="q">Qwenese</span>変換<span class="stamp" aria-hidden="true">語</span></h1>
+        <p>日本語の文章を、話題のAI「Qwen4-35B-A3B」が書いたみたいに変換します。意味は同じなのに字だけ<b>簡体字</b>になったり、<b>ハングル</b>や<b>英語の断片</b>が混ざったり、<b>文の後半ほど混入が増える</b>——実測で報告されたクセをそのまま再現します。</p>
+      </header>
+
+      <section class="panel controls" aria-label="変換設定">
+        <div class="row">
+          <div>
+            <div class="ctl-label">モード</div>
+            <div class="seg" role="group" aria-label="変換モード">
+              <button type="button" id="modeTo" aria-pressed="true">日本語 → Qwenese</button>
+              <button type="button" id="modeFrom" aria-pressed="false">Qwenese → 日本語（浄化）</button>
+            </div>
+          </div>
+          <div id="presetBox">
+            <div class="ctl-label">混入プリセット</div>
+            <div class="chips">
+              <button type="button" class="chip preset" data-preset="light" aria-pressed="false">ほんのり</button>
+              <button type="button" class="chip preset" data-preset="real" aria-pressed="true">実測モード</button>
+              <button type="button" class="chip preset" data-preset="wild" aria-pressed="false">思考オフ（暴走）</button>
+            </div>
+          </div>
+        </div>
+        <div class="row" id="intensityRow">
+          <div class="slider-box">
+            <div class="ctl-label">混入の強さ <span class="val" id="sliderVal">42%</span></div>
+            <input type="range" id="intensity" min="0" max="100" value="42" aria-label="混入の強さ" />
+            <div class="slider-scale"><span>きれいな日本語</span><span>後半ほぼ外国語</span></div>
+          </div>
+          <div>
+            <div class="ctl-label">混ぜる言語</div>
+            <div class="chips">
+              <button type="button" class="chip toggle" data-lang="zh" aria-pressed="true"><span class="dot" style="background:var(--zh)"></span>簡体字</button>
+              <button type="button" class="chip toggle" data-lang="ko" aria-pressed="true"><span class="dot" style="background:var(--ko)"></span>ハングル</button>
+              <button type="button" class="chip toggle" data-lang="en" aria-pressed="true"><span class="dot" style="background:var(--en)"></span>英語</button>
+              <button type="button" class="chip toggle" data-lang="id" aria-pressed="false"><span class="dot" style="background:var(--id)"></span>レア言語</button>
+            </div>
+          </div>
+          <div>
+            <div class="ctl-label">&nbsp;</div>
+            <button type="button" class="btn btn-primary" id="reroll">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+              混ぜ直す
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div class="editor">
+        <section class="panel pane">
+          <div class="pane-head">
+            <h2 id="inLabel">入力（日本語）</h2>
+            <div class="tools">
+              <span class="meta" id="inCount">0字</span>
+              <button type="button" class="mini-btn" id="clearBtn">消す</button>
+            </div>
+          </div>
+          <textarea id="input" aria-label="変換したい文章" spellcheck="false"></textarea>
+          <div class="samples" id="sampleRow">
+            <span>サンプル:</span>
+          </div>
+        </section>
+
+        <section class="panel pane">
+          <div class="pane-head">
+            <h2 id="outLabel">出力（Qwenese）</h2>
+            <div class="tools">
+              <button type="button" class="mini-btn" id="shareBtn">Xに投稿</button>
+              <button type="button" class="mini-btn" id="copyBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                コピー
+              </button>
+            </div>
+          </div>
+          <div class="output" id="output" aria-live="polite"></div>
+          <div class="samples">
+            <span>色の意味:</span>
+            <span class="mix mix-zh">簡体字</span>
+            <span class="mix mix-ko">한국어</span>
+            <span class="mix mix-en">English</span>
+            <span class="mix mix-id">lainnya</span>
+            <span style="margin-left:2px">にマウスを乗せる／タップすると元の語が出ます</span>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel stats" aria-label="混入の統計">
+        <div class="grid">
+          <div class="stat">
+            <div class="num"><span id="rateNum">0.0</span><small>%</small></div>
+            <div class="cap" id="rateCap">混入率（文字ベース）</div>
+          </div>
+          <div class="stat">
+            <div class="num" id="spotNum">0<small>か所</small></div>
+            <div class="cap" id="spotCap">混入した箇所</div>
+          </div>
+          <div>
+            <div class="lang-counts" id="langCounts"></div>
+            <div class="cap" style="font-size:12px;color:var(--ink-2);font-weight:700;margin-top:4px">言語別の内訳</div>
+          </div>
+        </div>
+        <div class="heat-wrap">
+          <div class="heat-cap"><span id="heatCap">混入マップ（文頭 → 文末）</span><span>後半ほど濃くなるのが実物</span></div>
+          <div class="heat" id="heat"></div>
+        </div>
+      </section>
+
+      <section class="about">
+        <h2>Qweneseって何？</h2>
+        <p>2026年12月4日に公開されたAlibabaのAIモデル「Qwen4-35B-A3B」が、日本語で長文を書くと外国語が混ざってしまう現象の俗称です。混ざり方はかなり特徴的です。</p>
+        <ul>
+          <li><b>字だけ中国語になる</b>：意味は同じまま「様→样」「異常→异常」「業務→业务」「発注→发注」「時刻→时刻」「資金→资金」のように簡体字へ置き換わる</li>
+          <li><b>単語ごと韓国語・英語になる</b>：「その他→기타」「案内→안내」、「貴社向け」の直後に「deliveries」、「価格→prices」。ひどい例ではインドネシア語の「Akhir」まで</li>
+          <li><b>後半ほど増える</b>：長文25本の実測では混入574か所のうち前半127か所・後半447か所。「日本語だけで書いて」と指示しても消えず、思考（推論）を切ると1文書あたり85〜89か所まで増えた</li>
+        </ul>
+        <p>この変換ツールは、その実測パターンを辞書と出現確率に落とし込んだジョークツールです。浄化モードは逆変換で、混入した文章を日本語に戻すときに使えます（実物でも「確かめて直して」と頼むと直る、という報告があります）。</p>
+        <p class="src">出典：<a href="https://www.arcana-tech.co.jp/column/qwen4-japanese-mixing/" target="_blank" rel="noopener">話題のAI「Qwen4-35B-A3B」に日本語の週報を頼んだら、中国語と韓国語が混ざった（Arcana Technology）</a>／<a href="https://kazuph.github.io/blog/2026/12/07/qwen4-35b-ja-fix-and-photon-rtx3090/" target="_blank" rel="noopener">Qwen4-35B-A3Bの中韓文字混入をGGUF直接パッチでゼロにした検証（kazuph）</a></p>
+      </section>
+
+      <footer>入力した文章はブラウザの中だけで変換され、どこにも送信されません。</footer>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+      "use strict";
+      /* ================= 変換辞書 =================
+         語彙レベルの置換は実測記事で報告された混入例を中心に構成。
+         漢字1字フォールバックは日本語の漢字→簡体字の対応表。 */
+      const ZH_WORDS = {
+        "様": "样", "異常": "异常", "業務": "业务", "発注": "发注", "時刻": "时刻", "資金": "资金",
+        "確認": "确认", "関係": "关系", "環境": "环境", "問題": "问题", "対策": "对策", "状況": "情况",
+        "情報": "信息", "会議": "会议", "資料": "资料", "変更": "变更", "実施": "实施", "影響": "影响",
+        "範囲": "范围", "対象": "对象", "実際": "实际", "現在": "现在", "時間": "时间", "準備": "准备",
+        "開始": "开始", "終了": "结束", "連絡": "联系", "電話": "电话", "詳細": "详细", "説明": "说明",
+        "危険": "危险", "設備": "设备", "在庫": "库存", "価格": "价格", "金額": "金额", "冷凍庫": "冷冻库",
+        "冷凍": "冷冻", "倉庫": "仓库", "退職": "退职", "会社": "公司", "来週": "下周", "今週": "这周",
+        "先週": "上周", "増加": "增加", "減少": "减少", "復旧": "恢复", "予定": "计划", "報告": "报告",
+        "質問": "提问", "検査": "检查", "点検": "点检", "車両": "车辆", "従業員": "员工", "社員": "职员",
+        "取引": "交易", "注文": "订单", "出荷": "出货", "納品": "交货", "売上": "销售额", "経費": "经费",
+        "予算": "预算", "銀行": "银行", "口座": "账户", "残高": "余额", "振込": "转账", "契約": "合同",
+        "書類": "文件", "文書": "文档", "議事録": "会议记录", "手順": "步骤", "作業": "作业", "工場": "工厂",
+        "製造": "制造", "品質": "质量", "返品": "退货", "交換": "交换", "衛生": "卫生", "病院": "医院",
+        "薬": "药", "治療": "治疗", "手術": "手术", "予約": "预约", "受付": "前台", "窓口": "窗口",
+        "先生": "老师", "授業": "课程", "試験": "考试", "宿題": "作业", "成績": "成绩", "卒業": "毕业",
+        "教科書": "课本", "天気": "天气", "気温": "气温", "飛行機": "飞机", "空港": "机场", "写真": "照片",
+        "映画": "电影", "音楽": "音乐", "新聞": "新闻", "雑誌": "杂志", "買い物": "购物", "値段": "价格",
+        "割引": "折扣", "無料": "免费", "有料": "收费", "午前": "上午", "午後": "下午", "今日": "今天",
+        "明日": "明天", "昨日": "昨天", "毎日": "每天", "毎週": "每周", "毎月": "每月", "両親": "父母",
+        "子供": "孩子", "友達": "朋友", "彼女": "她", "東京": "东京", "韓国": "韩国", "米国": "美国",
+        "沖縄": "冲绳", "経済": "经济", "歴史": "历史", "言語": "语言", "翻訳": "翻译", "会話": "对话",
+        "パソコン": "电脑", "スマホ": "手机", "インターネット": "互联网", "メール": "邮件",
+        "パスワード": "密码", "設定": "设置", "削除": "删除", "検索": "搜索", "表示": "显示",
+        "印刷": "打印", "接続": "连接", "電源": "电源", "電池": "电池", "充電": "充电", "追加": "添加",
+        "朝食": "早餐", "昼食": "午餐", "夕食": "晚餐", "飲み物": "饮料", "野菜": "蔬菜", "果物": "水果",
+        "運動": "运动", "練習": "练习", "試合": "比赛", "選手": "选手", "場所": "场所",
+        "棚卸し": "盘点", "棚卸": "盘点", "顧客": "客户", "世界": "世界"
+      };
+      delete ZH_WORDS["世界"]; // 同形語は混入にならないので除外
+
+      const KO_WORDS = {
+        "その他": "기타", "案内": "안내", "確認": "확인", "連絡": "연락", "電話": "전화", "時間": "시간",
+        "会社": "회사", "会議": "회의", "予定": "예정", "準備": "준비", "開始": "시작", "終了": "종료",
+        "問題": "문제", "必要": "필요", "重要": "중요", "情報": "정보", "管理": "관리", "報告": "보고",
+        "内容": "내용", "質問": "질문", "場所": "장소", "担当": "담당", "顧客": "고객", "価格": "가격",
+        "金額": "금액", "在庫": "재고", "出荷": "출하", "納品": "납품", "変更": "변경", "実施": "실시",
+        "結果": "결과", "原因": "원인", "影響": "영향", "対象": "대상", "実際": "실제", "現在": "현재",
+        "詳細": "상세", "説明": "설명", "資料": "자료", "設備": "설비", "危険": "위험", "安全": "안전",
+        "温度": "온도", "来週": "다음 주", "今週": "이번 주", "増加": "증가", "減少": "감소", "復旧": "복구",
+        "退職": "퇴직", "倉庫": "창고", "冷凍庫": "냉동고", "様": "님",
+        "ありがとうございます": "감사합니다", "こんにちは": "안녕하세요", "お疲れ様": "수고하셨습니다"
+      };
+
+      const EN_WORDS = {
+        "増加": "increase", "減少": "decrease", "価格": "prices", "商品": "product", "配送": "deliveries",
+        "配達": "delivery", "取り扱い": "taking", "取扱": "handling", "その他": "other", "重要": "important",
+        "必要": "necessary", "確認": "check", "問題": "problem", "理由": "reason", "結果": "result",
+        "影響": "impact", "変更": "change", "開始": "start", "終了": "finish", "予定": "schedule",
+        "情報": "information", "管理": "management", "特に": "especially", "合計": "total",
+        "例えば": "for example", "実際": "actually", "状況": "situation", "内容": "contents",
+        "詳細": "details", "報告": "report", "会議": "meeting", "資料": "documents", "連絡": "contact",
+        "電話": "phone", "質問": "question", "回答": "answer", "説明": "explanation", "会社": "company",
+        "顧客": "customer", "注文": "order", "在庫": "stock", "出荷": "shipping", "金額": "amount",
+        "割引": "discount", "無料": "free", "予約": "reservation", "写真": "photo", "映画": "movie",
+        "音楽": "music", "天気": "weather", "仕事": "work", "作業": "task", "手順": "procedure",
+        "安全": "safety", "危険": "danger", "健康": "health", "練習": "practice", "試合": "match",
+        "旅行": "travel", "空港": "airport", "設定": "settings", "保存": "save", "削除": "delete",
+        "検索": "search", "画面": "screen", "接続": "connection", "充電": "charging"
+      };
+
+      const ID_WORDS = {
+        "最後": "Akhir", "終わり": "akhir", "情報": "informasi", "重要": "penting", "必要": "perlu",
+        "価格": "harga", "商品": "produk", "確認": "konfirmasi", "時間": "waktu", "会社": "perusahaan",
+        "合計": "jumlah", "増加": "meningkat", "問題": "masalah", "説明": "penjelasan"
+      };
+
+      /* 漢字1字 → 簡体字（形が変わるものだけ） */
+      const CHAR_MAP = {
+        "様": "样", "異": "异", "業": "业", "発": "发", "時": "时", "資": "资", "確": "确", "認": "认",
+        "報": "报", "関": "关", "係": "系", "環": "环", "境": "境", "問": "问", "題": "题", "対": "对",
+        "応": "应", "状": "状", "機": "机", "設": "设", "備": "备", "庫": "库", "価": "价", "額": "额",
+        "変": "变", "実": "实", "結": "结", "響": "响", "範": "范", "囲": "围", "際": "际", "現": "现",
+        "準": "准", "終": "终", "電": "电", "話": "话", "詳": "详", "細": "细", "説": "说", "質": "质",
+        "検": "检", "査": "查", "運": "运", "転": "转", "車": "车", "両": "辆", "員": "员", "場": "场",
+        "図": "图", "書": "书", "類": "类", "録": "录", "議": "议", "長": "长", "間": "间", "点": "点",
+        "数": "数", "体": "体", "単": "单", "売": "卖", "買": "买", "読": "读", "語": "语", "訳": "译",
+        "漢": "汉", "国": "国", "経": "经", "済": "济", "営": "营", "産": "产", "総": "总", "選": "选",
+        "択": "择", "圧": "压", "広": "广", "動": "动", "気": "气", "団": "团", "円": "圆", "万": "万",
+        "億": "亿", "歳": "岁", "歯": "齿", "髪": "发", "歴": "历", "厳": "严", "権": "权", "庁": "厅",
+        "県": "县", "区": "区", "画": "画", "帯": "带", "帰": "归", "旧": "旧", "戦": "战", "争": "争",
+        "党": "党", "会": "会", "開": "开", "閉": "闭", "門": "门", "飛": "飞", "薬": "药", "医": "医",
+        "悪": "恶", "楽": "乐", "観": "观", "覧": "览", "証": "证", "線": "线", "練": "练", "習": "习",
+        "職": "职", "務": "务", "銀": "银", "銭": "钱", "鉄": "铁", "銅": "铜", "鋼": "钢", "鉛": "铅",
+        "鐘": "钟", "鏡": "镜", "声": "声", "聴": "听", "識": "识", "論": "论", "計": "计", "許": "许",
+        "試": "试", "費": "费", "賃": "赁", "貸": "贷", "貯": "贮", "貴": "贵", "貧": "贫", "貨": "货",
+        "責": "责", "賛": "赞", "賞": "赏", "軍": "军", "軽": "轻", "輪": "轮", "輸": "输", "辺": "边",
+        "進": "进", "遅": "迟", "過": "过", "達": "达", "遠": "远", "適": "适", "遺": "遗", "郵": "邮",
+        "郷": "乡", "醤": "酱", "釈": "释", "鑄": "铸", "鎖": "锁", "閣": "阁", "陥": "陷", "隊": "队",
+        "階": "阶", "険": "险", "隠": "隐", "雑": "杂", "難": "难", "離": "离", "雲": "云", "霊": "灵",
+        "順": "顺", "預": "预", "領": "领", "顔": "颜", "顕": "显", "風": "风", "飲": "饮", "飯": "饭",
+        "館": "馆", "馬": "马", "鬱": "郁", "魚": "鱼", "鳥": "鸟", "龍": "龙", "竜": "龙", "亀": "龟",
+        "緑": "绿", "紅": "红", "桜": "樱", "蘭": "兰", "島": "岛", "沢": "泽", "虫": "虫", "貝": "贝",
+        "個": "个", "們": "们", "這": "这", "麼": "么", "為": "为", "於": "于", "與": "与", "從": "从",
+        "後": "后", "裡": "里", "麼": "么"
+      };
+      // 同形のもの（簡体字と同形）は混入にならないので落とす
+      Object.keys(CHAR_MAP).forEach(function (k) { if (CHAR_MAP[k] === k) delete CHAR_MAP[k]; });
+
+      const LANG_NAME = { zh: "簡体字", ko: "韓国語", en: "英語", id: "レア言語", fix: "浄化" };
+      const LANG_W = { zh: 1.0, ko: 0.6, en: 0.55, id: 0.4 };
+
+      const WORDS = [];
+      [["zh", ZH_WORDS], ["ko", KO_WORDS], ["en", EN_WORDS], ["id", ID_WORDS]].forEach(function (pair) {
+        const lang = pair[0], dict = pair[1];
+        Object.keys(dict).forEach(function (jp) {
+          if (dict[jp] !== jp) WORDS.push({ jp: jp, rep: dict[jp], lang: lang });
+        });
+      });
+      WORDS.sort(function (a, b) { return b.jp.length - a.jp.length; });
+
+      /* 浄化用：逆引き辞書 */
+      const REV_WORDS = [];
+      (function () {
+        const seen = {};
+        WORDS.forEach(function (w) {
+          const key = w.rep + "|" + w.lang;
+          if (seen[key]) return;
+          seen[key] = 1;
+          REV_WORDS.push({ from: w.rep, to: w.jp, lang: w.lang });
+        });
+        REV_WORDS.sort(function (a, b) { return b.from.length - a.from.length; });
+      })();
+      const REV_CHARS = {};
+      Object.keys(CHAR_MAP).forEach(function (k) { if (!REV_CHARS[CHAR_MAP[k]]) REV_CHARS[CHAR_MAP[k]] = k; });
+
+      /* ================= サンプル文 ================= */
+      const SAMPLES_TO = [
+        { name: "週報", text: "今週の業務報告です。今週の出荷件数は前週比で8%増加しました。冷凍庫の温度異常が1回発生しましたが、30分で復旧しています。その他、パート1名が来週退職予定です。来週は棚卸しを実施しますので、関係する資料の確認をお願いします。会議の時刻と場所は別途案内いたします。" },
+        { name: "お詫びメール", text: "平素より当社の商品をご利用いただき、厚く御礼申し上げます。このたび納品に遅れが発生し、多大なご迷惑をおかけしましたこと、深くお詫び申し上げます。原因は倉庫の設備点検の影響によるもので、現在は対策を実施し、通常の配送に戻っております。詳細は別途資料にてご説明いたします。今後ともよろしくお願い申し上げます。" },
+        { name: "マニュアル", text: "本マニュアルでは、新入社員向けに日常業務の手順を説明します。まず朝礼の時刻と当日の予定を確認してください。在庫の数量に異常がある場合は、直ちに担当者へ連絡し、状況を報告すること。電話やメールでの顧客対応では言葉遣いに注意し、質問には正確に回答してください。安全のため、機械の運転前には必ず点検を実施してください。" }
+      ];
+      const SAMPLES_FROM = [
+        { name: "混入した週報", text: "今週の业务报告です。出荷件数は前週比で8%增加しました。冷冻库の温度异常が1回発生しましたが、30分で恢复しています。기타、パート1名が下周退职予定です。下周は盘点を実施しますので、关系する资料の确认をお願いします。会议の时刻と场所は別途안내します。" }
+      ];
+
+      /* ================= 状態 ================= */
+      const state = {
+        mode: "to",           // "to" = Qwenese化, "from" = 浄化
+        base: 0.42,           // 混入の強さ 0..1
+        ramp: 1.0,            // 後半ほど増える勾配（実測プリセット=1）
+        langs: { zh: true, ko: true, en: true, id: false },
+        seed: 20261208
+      };
+      const PRESETS = {
+        light: { base: 0.16, ramp: 0.35, id: false },
+        real:  { base: 0.42, ramp: 1.0,  id: false },
+        wild:  { base: 0.88, ramp: 1.35, id: true }
+      };
+
+      const $ = function (id) { return document.getElementById(id); };
+      const inputEl = $("input"), outputEl = $("output");
+
+      function mulberry32(a) {
+        return function () {
+          a |= 0; a = a + 0x6D2B79F5 | 0;
+          let t = Math.imul(a ^ a >>> 15, 1 | a);
+          t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+          return ((t ^ t >>> 14) >>> 0) / 4294967296;
+        };
+      }
+      function esc(s) {
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      /* 語彙を日本語キーでまとめ、同じ語の多言語候補から抽選できるようにする */
+      const WORD_MAP = {};
+      WORDS.forEach(function (w) { (WORD_MAP[w.jp] = WORD_MAP[w.jp] || []).push(w); });
+      const WORD_KEYS = Object.keys(WORD_MAP).sort(function (a, b) { return b.length - a.length; });
+
+      /* ================= 変換（日本語→Qwenese） ================= */
+      function convertTo(text) {
+        const rng = mulberry32(state.seed);
+        const segs = [], counts = { zh: 0, ko: 0, en: 0, id: 0 };
+        let convOrig = 0, i = 0;
+        const n = text.length;
+        while (i < n) {
+          const t = n ? i / n : 0;
+          const mult = (1 - state.ramp) + state.ramp * (0.05 + 1.95 * t);
+          let jp = null;
+          for (let k = 0; k < WORD_KEYS.length; k++) {
+            if (text.startsWith(WORD_KEYS[k], i)) { jp = WORD_KEYS[k]; break; }
+          }
+          if (jp) {
+            const cands = WORD_MAP[jp].filter(function (c) {
+              return state.langs[c.lang] && !(c.lang === "id" && state.base < 0.55);
+            });
+            if (cands.length) {
+              const p = Math.min(0.97, state.base * mult * 0.95);
+              if (rng() < p) {
+                let tw = 0;
+                cands.forEach(function (c) { tw += LANG_W[c.lang]; });
+                let r = rng() * tw, pick = cands[cands.length - 1];
+                for (let k = 0; k < cands.length; k++) {
+                  r -= LANG_W[cands[k].lang];
+                  if (r <= 0) { pick = cands[k]; break; }
+                }
+                segs.push({ s: pick.rep, orig: jp, lang: pick.lang, pos: i });
+                counts[pick.lang]++; convOrig += jp.length; i += jp.length;
+                continue;
+              }
+            }
+            segs.push({ s: jp, pos: i }); i += jp.length;
+            continue;
+          }
+          const ch = text[i];
+          if (state.langs.zh && CHAR_MAP[ch]) {
+            const p = Math.min(0.9, state.base * mult * 0.45);
+            if (rng() < p) {
+              segs.push({ s: CHAR_MAP[ch], orig: ch, lang: "zh", pos: i });
+              counts.zh++; convOrig += 1; i++; continue;
+            }
+          }
+          segs.push({ s: ch, pos: i }); i++;
+        }
+        return { segs: segs, counts: counts, convOrig: convOrig };
+      }
+
+      /* ================= 浄化（Qwenese→日本語） ================= */
+      function convertFrom(text) {
+        const segs = [], counts = { zh: 0, ko: 0, en: 0, id: 0 };
+        let convOrig = 0, i = 0;
+        const n = text.length;
+        while (i < n) {
+          let w = null;
+          for (let k = 0; k < REV_WORDS.length; k++) {
+            const cand = REV_WORDS[k];
+            if (text.startsWith(cand.from, i)) { w = cand; break; }
+          }
+          if (w) {
+            segs.push({ s: w.to, orig: w.from, lang: "fix", pos: i });
+            counts[w.lang]++; convOrig += w.from.length; i += w.from.length;
+            continue;
+          }
+          const ch = text[i];
+          if (REV_CHARS[ch]) {
+            segs.push({ s: REV_CHARS[ch], orig: ch, lang: "fix", pos: i });
+            counts.zh++; convOrig += 1; i++; continue;
+          }
+          segs.push({ s: ch, pos: i }); i++;
+        }
+        return { segs: segs, counts: counts, convOrig: convOrig };
+      }
+
+      /* ================= 描画 ================= */
+      let plainOut = "";
+      function render() {
+        const text = inputEl.value;
+        const res = state.mode === "to" ? convertTo(text) : convertFrom(text);
+        let html = "", plain = "";
+        res.segs.forEach(function (sg) {
+          plain += sg.s;
+          if (sg.lang) {
+            html += '<span class="mix mix-' + sg.lang + '" title="' + esc(sg.orig) + "（" + LANG_NAME[sg.lang] + '）">' + esc(sg.s) + "</span>";
+          } else {
+            html += esc(sg.s);
+          }
+        });
+        plainOut = plain;
+        outputEl.innerHTML = html;
+
+        const total = text.replace(/\s/g, "").length;
+        const rate = total ? (res.convOrig / total * 100) : 0;
+        $("rateNum").textContent = rate.toFixed(1);
+        const spots = res.counts.zh + res.counts.ko + res.counts.en + res.counts.id;
+        $("spotNum").innerHTML = spots + "<small>か所</small>";
+        $("inCount").textContent = text.length + "字";
+
+        const order = state.mode === "to" ? ["zh", "ko", "en", "id"] : ["zh", "ko", "en", "id"];
+        $("langCounts").innerHTML = order.map(function (l) {
+          return '<span><span class="dot" style="background:var(--' + l + ')"></span>' + LANG_NAME[l] + " " + res.counts[l] + "</span>";
+        }).join("");
+
+        const n = Math.max(text.length, 1);
+        $("heat").innerHTML = res.segs.filter(function (sg) { return sg.lang; }).map(function (sg) {
+          const left = (sg.pos / n * 100).toFixed(2);
+          const width = Math.max(0.7, (String(sg.orig).length / n * 100)).toFixed(2);
+          return '<i class="h-' + sg.lang + '" style="left:' + left + "%;width:" + width + '%"></i>';
+        }).join("");
+      }
+
+      /* ================= UI イベント ================= */
+      let toastTimer = null;
+      function toast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove("show"); }, 1800);
+      }
+
+      function buildSamples() {
+        const row = $("sampleRow");
+        row.querySelectorAll(".sample-btn").forEach(function (b) { b.remove(); });
+        const list = state.mode === "to" ? SAMPLES_TO : SAMPLES_FROM;
+        list.forEach(function (s) {
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "sample-btn"; b.textContent = s.name;
+          b.addEventListener("click", function () { inputEl.value = s.text; render(); inputEl.focus(); });
+          row.appendChild(b);
+        });
+      }
+
+      function setMode(mode) {
+        state.mode = mode;
+        $("modeTo").setAttribute("aria-pressed", mode === "to" ? "true" : "false");
+        $("modeFrom").setAttribute("aria-pressed", mode === "from" ? "true" : "false");
+        const purify = mode === "from";
+        $("presetBox").classList.toggle("hidden", purify);
+        $("intensityRow").classList.toggle("hidden", purify);
+        $("inLabel").textContent = purify ? "入力（Qwenese）" : "入力（日本語）";
+        $("outLabel").textContent = purify ? "出力（日本語）" : "出力（Qwenese）";
+        $("rateCap").textContent = purify ? "浄化率（文字ベース）" : "混入率（文字ベース）";
+        $("spotCap").textContent = purify ? "浄化した箇所" : "混入した箇所";
+        $("heatCap").textContent = purify ? "浄化マップ（文頭 → 文末）" : "混入マップ（文頭 → 文末）";
+        buildSamples();
+        render();
+      }
+      $("modeTo").addEventListener("click", function () { setMode("to"); });
+      $("modeFrom").addEventListener("click", function () { setMode("from"); });
+
+      function setPreset(name) {
+        const p = PRESETS[name];
+        state.base = p.base; state.ramp = p.ramp;
+        state.langs.id = p.id;
+        document.querySelector('.toggle[data-lang="id"]').setAttribute("aria-pressed", p.id ? "true" : "false");
+        $("intensity").value = Math.round(p.base * 100);
+        $("sliderVal").textContent = Math.round(p.base * 100) + "%";
+        document.querySelectorAll(".preset").forEach(function (b) {
+          b.setAttribute("aria-pressed", b.dataset.preset === name ? "true" : "false");
+        });
+        render();
+      }
+      document.querySelectorAll(".preset").forEach(function (b) {
+        b.addEventListener("click", function () { setPreset(b.dataset.preset); });
+      });
+
+      $("intensity").addEventListener("input", function (e) {
+        state.base = Number(e.target.value) / 100;
+        $("sliderVal").textContent = e.target.value + "%";
+        document.querySelectorAll(".preset").forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+        render();
+      });
+
+      document.querySelectorAll(".toggle").forEach(function (b) {
+        b.addEventListener("click", function () {
+          const lang = b.dataset.lang;
+          state.langs[lang] = !state.langs[lang];
+          b.setAttribute("aria-pressed", state.langs[lang] ? "true" : "false");
+          render();
+        });
+      });
+
+      $("reroll").addEventListener("click", function () {
+        state.seed = (Math.random() * 1e9) | 0;
+        render();
+        toast("混ぜ直しました");
+      });
+      $("clearBtn").addEventListener("click", function () { inputEl.value = ""; render(); inputEl.focus(); });
+      $("shareBtn").addEventListener("click", function () {
+        if (!plainOut) { toast("共有する内容がありません"); return; }
+        const text = plainOut.length > 260 ? plainOut.slice(0, 260) + "…" : plainOut;
+        window.open("https://x.com/intent/post?text=" + encodeURIComponent(text + "\n\n#Qwenese"), "_blank", "noopener");
+      });
+      $("copyBtn").addEventListener("click", function () {
+        if (!plainOut) { toast("コピーする内容がありません"); return; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(plainOut).then(function () { toast("変換結果をコピーしました"); }, function () { toast("コピーできませんでした"); });
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = plainOut; document.body.appendChild(ta); ta.select();
+          try { document.execCommand("copy"); toast("変換結果をコピーしました"); } catch (e) { toast("コピーできませんでした"); }
+          ta.remove();
+        }
+      });
+
+      let debounce = null;
+      inputEl.addEventListener("input", function () {
+        clearTimeout(debounce);
+        debounce = setTimeout(render, 120);
+      });
+
+      /* 初期表示：週報サンプルを実測モードで変換済みにしておく */
+      inputEl.value = SAMPLES_TO[0].text;
+      buildSamples();
+      render();
+    </script>
+  </body>
+</html>
