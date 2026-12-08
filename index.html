@@ -166,7 +166,7 @@
       .mini-btn {
         border: 1.5px solid var(--line); background: var(--panel); color: var(--ink);
         font: inherit; font-size: 12.5px; font-weight: 700;
-        padding: 5px 12px; cursor: pointer; min-height: 36px;
+        padding: 5px 12px; cursor: pointer; min-height: 40px;
         display: inline-flex; align-items: center; gap: 6px;
       }
       .mini-btn:hover { background: var(--ink); color: var(--bg); }
@@ -187,7 +187,7 @@
       .sample-btn {
         border: 0; border-bottom: 2px solid var(--line); background: transparent; color: var(--ink);
         font: inherit; font-size: 12.5px; font-weight: 700;
-        padding: 4px 4px; cursor: pointer; min-height: 36px;
+        padding: 4px 4px; cursor: pointer; min-height: 40px;
       }
       .sample-btn:hover { color: var(--accent); border-color: var(--accent); }
 
@@ -263,6 +263,7 @@
       .heat i { transition: left .4s ease, width .4s ease; }
       textarea { transition: box-shadow .15s; }
       textarea:focus { box-shadow: inset 0 0 0 2px var(--accent); }
+      button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       .copied { background: var(--accent) !important; color: var(--accent-ink) !important; }
       @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; }
@@ -381,7 +382,7 @@
 
       <section class="panel stats" aria-label="検出した混入の一覧">
         <div class="heat-cap"><span>検出した混入の一覧</span><span>元の語 → 日本語</span></div>
-        <div id="detectList" style="display:flex;flex-wrap:wrap;gap:8px 10px;font-size:13.5px"></div>
+        <div id="detectList" aria-live="polite" style="display:flex;flex-wrap:wrap;gap:8px 10px;font-size:13.5px"></div>
       </section>
 
 
