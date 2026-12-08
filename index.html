@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <title>Qwenese変換</title>
+    <title>Qwenese逆翻訳｜Qweneseを日本語に戻す</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet" />
@@ -242,12 +242,12 @@
   <body>
     <div class="wrap">
       <header class="hero">
-        <p class="kicker">Japanese &rarr; Qwenese &middot; Converter</p>
-        <h1><span class="q">Qwenese</span>変換<span class="stamp" aria-hidden="true">語</span></h1>
-        <p>日本語の文章を、話題のAI「Qwen4-35B-A3B」が書いたみたいに変換します。意味は同じなのに字だけ<b>簡体字</b>になったり、<b>ハングル</b>や<b>英語の断片</b>が混ざったり、<b>文の後半ほど混入が増える</b>——実測で報告されたクセをそのまま再現します。</p>
+        <p class="kicker">Qwenese &rarr; Japanese &middot; Reverse Translator</p>
+        <h1><span class="q">Qwenese</span>逆翻訳<span class="stamp" aria-hidden="true">訳</span></h1>
+        <p>Qwen系AIが出力した<b>Qwenese</b>（日本語に簡体字・ハングル・英語が混ざった文章）を、<b>きれいな日本語に戻す</b>逆翻訳ツールです。混ざった箇所を検出して置き換え、直した場所は色付きで表示します。Qwenの出力をそのまま貼るだけで使えます。</p>
       </header>
 
-      <section class="panel controls" aria-label="変換設定">
+      <section class="panel controls" aria-label="変換設定" style="display:none">
         <div class="row">
           <div>
             <div class="ctl-label">モード</div>
@@ -318,7 +318,7 @@
           </div>
           <div class="output" id="output" aria-live="polite"></div>
           <div class="samples">
-            <span>色の意味:</span>
+            <span>直した箇所:</span>
             <span class="mix mix-zh">簡体字</span>
             <span class="mix mix-ko">한국어</span>
             <span class="mix mix-en">English</span>
@@ -349,15 +349,20 @@
         </div>
       </section>
 
+      <section class="panel stats" aria-label="検出した混入の一覧">
+        <div class="heat-cap"><span>検出した混入の一覧</span><span>元の語 → 日本語</span></div>
+        <div id="detectList" style="display:flex;flex-wrap:wrap;gap:8px 10px;font-size:13.5px"></div>
+      </section>
+
       <section class="about">
-        <h2>Qweneseって何？</h2>
+        <h2>Qweneseって何？ なぜ逆翻訳が要る？</h2>
         <p>2026年12月4日に公開されたAlibabaのAIモデル「Qwen4-35B-A3B」が、日本語で長文を書くと外国語が混ざってしまう現象の俗称です。混ざり方はかなり特徴的です。</p>
         <ul>
           <li><b>字だけ中国語になる</b>：意味は同じまま「様→样」「異常→异常」「業務→业务」「発注→发注」「時刻→时刻」「資金→资金」のように簡体字へ置き換わる</li>
           <li><b>単語ごと韓国語・英語になる</b>：「その他→기타」「案内→안내」、「貴社向け」の直後に「deliveries」、「価格→prices」。ひどい例ではインドネシア語の「Akhir」まで</li>
           <li><b>後半ほど増える</b>：長文25本の実測では混入574か所のうち前半127か所・後半447か所。「日本語だけで書いて」と指示しても消えず、思考（推論）を切ると1文書あたり85〜89か所まで増えた</li>
         </ul>
-        <p>この変換ツールは、その実測パターンを辞書と出現確率に落とし込んだジョークツールです。浄化モードは逆変換で、混入した文章を日本語に戻すときに使えます（実物でも「確かめて直して」と頼むと直る、という報告があります）。</p>
+        <p>この逆翻訳ツールは、実測で報告された混入パターンの辞書を逆引きして、Qweneseを日本語に戻します。実物でも「確かめて直して」と頼むと直るという報告がありますが、毎回AIに頼むより、貼るだけで機械的に直せる方が速い——というわけで作りました。数字や固有名詞はそのまま保持しますが、最終確認は目視でお願いします。</p>
         <p class="src">出典：<a href="https://www.arcana-tech.co.jp/column/qwen4-japanese-mixing/" target="_blank" rel="noopener">話題のAI「Qwen4-35B-A3B」に日本語の週報を頼んだら、中国語と韓国語が混ざった（Arcana Technology）</a>／<a href="https://kazuph.github.io/blog/2026/12/07/qwen4-35b-ja-fix-and-photon-rtx3090/" target="_blank" rel="noopener">Qwen4-35B-A3Bの中韓文字混入をGGUF直接パッチでゼロにした検証（kazuph）</a></p>
       </section>
 
@@ -493,6 +498,10 @@
         });
         REV_WORDS.sort(function (a, b) { return b.from.length - a.from.length; });
       })();
+      [["충격","衝撃","ko"],["생각","考え","ko"],["其實","実は","zh"],["的话","なら","zh"],["纳品","納品","zh"],["language","言語","en"],["obtainedし","得","en"],["obtained","得た","en"],["mix","混","en"]].forEach(function (t) {
+        REV_WORDS.push({ from: t[0], to: t[1], lang: t[2] });
+      });
+      REV_WORDS.sort(function (a, b) { return b.from.length - a.from.length; });
       const REV_CHARS = {};
       Object.keys(CHAR_MAP).forEach(function (k) { if (!REV_CHARS[CHAR_MAP[k]]) REV_CHARS[CHAR_MAP[k]] = k; });
 
@@ -503,7 +512,9 @@
         { name: "マニュアル", text: "本マニュアルでは、新入社員向けに日常業務の手順を説明します。まず朝礼の時刻と当日の予定を確認してください。在庫の数量に異常がある場合は、直ちに担当者へ連絡し、状況を報告すること。電話やメールでの顧客対応では言葉遣いに注意し、質問には正確に回答してください。安全のため、機械の運転前には必ず点検を実施してください。" }
       ];
       const SAMPLES_FROM = [
-        { name: "混入した週報", text: "今週の业务报告です。出荷件数は前週比で8%增加しました。冷冻库の温度异常が1回発生しましたが、30分で恢复しています。기타、パート1名が下周退职予定です。下周は盘点を実施しますので、关系する资料の确认をお願いします。会议の时刻と场所は別途안내します。" }
+        { name: "混入した週報", text: "今週の业务报告です。出荷件数は前週比で8%增加しました。冷冻库の温度异常が1回発生しましたが、30分で恢复しています。기타、パート1名が下周退职予定です。下周は盘点を実施しますので、关系する资料の确认をお願いします。会议の时刻と场所は別途안내します。" },
+        { name: "混入したお詫び", text: "平素より当社の商品をご利用いただき、厚く御礼申し上げます。このたび纳品に遅れが発生し、多大なご迷惑をおかけしましたこと、深くお詫び申し上げます。原因は仓库の设备点検の影响によるもので、现在は対策を実施し、通常の配送に戻っております。详細は別途资料にてご说明いたします。" },
+        { name: "XのQwenese投稿", text: "【충격】AI时代の新language『Qwenese』がヤバすぎる。これまで私たちは、AIが複数のlanguageをmixぜて出力する现象を『性能の劣化』だと생각ていました。其實、これが高度な推论能力をobtainedしたAIによる、languageの最適化だとしたら？未来の人类はこの『Qwenese』を话さなければ生き残れない时代が来るかもしれない。" }
       ];
 
       /* ================= 状態 ================= */
@@ -649,6 +660,18 @@
           const width = Math.max(0.7, (String(sg.orig).length / n * 100)).toFixed(2);
           return '<i class="h-' + sg.lang + '" style="left:' + left + "%;width:" + width + '%"></i>';
         }).join("");
+
+        const agg = {};
+        res.segs.forEach(function (sg) {
+          if (!sg.lang) return;
+          const key = sg.orig + ">" + sg.s;
+          if (!agg[key]) agg[key] = { orig: sg.orig, fixed: sg.s, lang: sg.lang, n: 0 };
+          agg[key].n++;
+        });
+        const items = Object.keys(agg).map(function (k) { return agg[k]; });
+        $("detectList").innerHTML = items.length ? items.map(function (it) {
+          return '<span class="mix mix-' + (state.mode === "from" ? "fix" : it.lang) + '" style="padding:2px 8px">' + esc(it.orig) + " → " + esc(it.fixed) + (it.n > 1 ? " ×" + it.n : "") + "</span>";
+        }).join("") : '<span style="color:var(--ink-2)">混入は検出されませんでした（きれいな日本語です）</span>';
       }
 
       /* ================= UI イベント ================= */
@@ -752,10 +775,9 @@
         debounce = setTimeout(render, 120);
       });
 
-      /* 初期表示：週報サンプルを実測モードで変換済みにしておく */
-      inputEl.value = SAMPLES_TO[0].text;
-      buildSamples();
-      render();
+      /* 初期表示：混入した週報を浄化済みにしておく */
+      inputEl.value = SAMPLES_FROM[0].text;
+      setMode("from");
     </script>
   </body>
 </html>
