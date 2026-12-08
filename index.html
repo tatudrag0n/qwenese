@@ -92,15 +92,6 @@
         letter-spacing: .02em;
       }
       header.hero h1 .q { color: var(--accent); }
-      .stamp {
-        display: inline-grid; place-items: center;
-        width: 54px; height: 54px;
-        background: var(--accent); color: #fff;
-        font-family: "Shippori Mincho", serif; font-weight: 800; font-size: 26px;
-        transform: rotate(4deg);
-        vertical-align: 10px; margin-left: 14px;
-        user-select: none;
-      }
       header.hero p { margin: 0; color: var(--ink-2); font-size: 14.5px; max-width: 44em; }
       header.hero p b { color: var(--ink); }
 
@@ -228,14 +219,8 @@
       header.hero .kicker { animation: rise .5s cubic-bezier(.22,1,.36,1) both; }
       header.hero h1 { animation: rise .55s cubic-bezier(.22,1,.36,1) .07s both; }
       header.hero > p { animation: rise .55s cubic-bezier(.22,1,.36,1) .15s both; }
-      @keyframes stampIn { 0% { opacity: 0; transform: scale(1.9) rotate(14deg); } 55% { opacity: 1; transform: scale(.93) rotate(2deg); } 75% { transform: scale(1.04) rotate(5deg); } 100% { opacity: 1; transform: scale(1) rotate(4deg); } }
-      @keyframes inkRing { 0% { opacity: .55; transform: scale(1); } 100% { opacity: 0; transform: scale(1.45); } }
-      .stamp { animation: stampIn .5s cubic-bezier(.22,1,.36,1) .38s backwards; position: relative; }
-      .stamp::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--accent); opacity: 0; animation: inkRing .5s ease-out .82s backwards; pointer-events: none; }
       .controls, .editor { animation: rise .5s ease both; }
       .editor { animation-delay: .07s; }
-      .stamp { transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
-      .stamp:hover { transform: rotate(-6deg) scale(1.1); }
       .mix { animation: pop .38s ease both; animation-delay: var(--d, 0ms); position: relative; }
       @keyframes under { from { transform: scaleX(0); } to { transform: scaleX(1); } }
       .output .mix::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; background: var(--accent); transform-origin: left; animation: under .3s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--d, 0ms) + 120ms); }
@@ -280,7 +265,7 @@
     <div class="intro" id="intro" aria-hidden="true">
       <div class="intro-in">
         <img class="intro-logo" src="./qwen-logo.png" alt="">
-        <div class="intro-title"><span class="q">Qwenese</span>逆翻訳<span class="stamp" aria-hidden="true">訳</span></div>
+        <div class="intro-title"><span class="q">Qwenese</span>逆翻訳</div>
         <div class="intro-sub">QWENESE → JAPANESE</div>
       </div>
       <div class="intro-skip">TAP TO SKIP</div>
@@ -288,7 +273,7 @@
     <div class="wrap">
       <header class="hero">
         <p class="kicker"><img class="hlogo" src="./qwen-logo.png" alt="Qwen">Qwenese &rarr; Japanese &middot; Reverse Translator</p>
-        <h1><span class="q">Qwenese</span>逆翻訳<span class="stamp" aria-hidden="true">訳</span></h1>
+        <h1><span class="q">Qwenese</span>逆翻訳</h1>
       </header>
 
       <section class="panel controls" aria-label="変換設定" style="display:none">
