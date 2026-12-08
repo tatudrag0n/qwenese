@@ -198,25 +198,6 @@
       .mix-id { background: var(--id-bg); color: var(--id); box-shadow: inset 0 -2px 0 var(--id); }
       .mix-fix { background: var(--fix-bg); color: var(--fix); box-shadow: inset 0 -2px 0 var(--fix); }
 
-      /* ---------- stats ---------- */
-      .stats { margin-top: 20px; padding: 18px; }
-      .stats .grid { display: flex; flex-wrap: wrap; gap: 18px 40px; align-items: flex-end; }
-      .stat .num {
-        font-family: "Shippori Mincho", serif;
-        font-size: 40px; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums;
-      }
-      .stat .num small { font-size: 16px; font-weight: 700; }
-      .stat .cap { font-family: "IBM Plex Mono", monospace; font-size: 11px; letter-spacing: .12em; color: var(--ink-2); font-weight: 700; margin-top: 4px; }
-      .lang-counts { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13.5px; font-weight: 700; }
-      .lang-counts .dot { display: inline-block; width: 9px; height: 9px; margin-right: 6px; }
-      .heat-wrap { margin-top: 16px; }
-      .heat-cap { font-family: "IBM Plex Mono", monospace; font-size: 11.5px; letter-spacing: .08em; color: var(--ink-2); font-weight: 700; margin-bottom: 6px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; }
-      .heat { position: relative; height: 14px; background: var(--panel-2); border: 1.5px solid var(--line); overflow: hidden; }
-      .heat i { position: absolute; top: 0; bottom: 0; min-width: 2px; }
-      .heat .h-zh { background: var(--zh); } .heat .h-ko { background: var(--ko); }
-      .heat .h-en { background: var(--en); } .heat .h-id { background: var(--id); }
-      .heat .h-fix { background: var(--fix); }
-
       /* ---------- about ---------- */
       .about { margin-top: 36px; border-top: 2px solid var(--ink); padding-top: 22px; }
       .about h2 { font-family: "Shippori Mincho", serif; font-size: 24px; font-weight: 800; margin: 0 0 12px; }
@@ -243,7 +224,6 @@
       /* ---------- motion ---------- */
       @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
       @keyframes pop { 0% { opacity: 0; transform: scale(.92); background: var(--accent); color: #fff; } 60% { opacity: 1; } 100% { opacity: 1; transform: scale(1); } }
-      @keyframes chipIn { from { opacity: 0; transform: translateY(6px) scale(.95); } to { opacity: 1; transform: none; } }
       @keyframes scanline { 0% { top: 0; opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { top: calc(100% - 3px); opacity: 0; } }
       header.hero .kicker { animation: rise .5s cubic-bezier(.22,1,.36,1) both; }
       header.hero h1 { animation: rise .55s cubic-bezier(.22,1,.36,1) .07s both; }
@@ -252,8 +232,8 @@
       @keyframes inkRing { 0% { opacity: .55; transform: scale(1); } 100% { opacity: 0; transform: scale(1.45); } }
       .stamp { animation: stampIn .5s cubic-bezier(.22,1,.36,1) .38s backwards; position: relative; }
       .stamp::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--accent); opacity: 0; animation: inkRing .5s ease-out .82s backwards; pointer-events: none; }
-      .controls, .editor, .stats { animation: rise .5s ease both; }
-      .editor { animation-delay: .07s; } .stats { animation-delay: .14s; }
+      .controls, .editor { animation: rise .5s ease both; }
+      .editor { animation-delay: .07s; }
       .stamp { transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
       .stamp:hover { transform: rotate(-6deg) scale(1.1); }
       .mix { animation: pop .38s ease both; animation-delay: var(--d, 0ms); position: relative; }
@@ -262,7 +242,6 @@
       @keyframes pulse { 0% { transform: scale(1); } 40% { transform: scale(1.07); } 100% { transform: scale(1); } }
       @keyframes draw { to { stroke-dashoffset: 0; } }
       .mini-btn.copied { animation: pulse .3s ease; }
-      #detectList > span { animation: chipIn .35s ease both; animation-delay: var(--d, 0ms); }
       .pane { position: relative; }
       .pane.scanning::after {
         content: ""; position: absolute; left: 0; right: 0; height: 3px;
@@ -271,7 +250,6 @@
       }
       .mini-btn, .sample-btn, .chip, .seg button { transition: background .15s, color .15s, transform .1s; }
       .mini-btn:active, .sample-btn:active { transform: scale(.96); }
-      .heat i { transition: left .4s ease, width .4s ease; }
       textarea { transition: box-shadow .15s; }
       textarea:focus { box-shadow: inset 0 0 0 2px var(--accent); }
       button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -369,33 +347,6 @@
           </div>
         </section>
       </div>
-
-      <section class="panel stats" aria-label="混入の統計">
-        <div class="grid">
-          <div class="stat">
-            <div class="num"><span id="rateNum">0.0</span><small>%</small></div>
-            <div class="cap" id="rateCap">混入率（文字ベース）</div>
-          </div>
-          <div class="stat">
-            <div class="num" id="spotNum">0<small>か所</small></div>
-            <div class="cap" id="spotCap">混入した箇所</div>
-          </div>
-          <div>
-            <div class="lang-counts" id="langCounts"></div>
-            <div class="cap" style="font-size:12px;color:var(--ink-2);font-weight:700;margin-top:4px">言語別の内訳</div>
-          </div>
-        </div>
-        <div class="heat-wrap">
-          <div class="heat-cap"><span id="heatCap">混入マップ（文頭 → 文末）</span><span>後半ほど濃くなるのが実物</span></div>
-          <div class="heat" id="heat"></div>
-        </div>
-      </section>
-
-      <section class="panel stats" aria-label="検出した混入の一覧">
-        <div class="heat-cap"><span>検出した混入の一覧</span><span>元の語 → 日本語</span></div>
-        <div id="detectList" aria-live="polite" style="display:flex;flex-wrap:wrap;gap:8px 10px;font-size:13.5px"></div>
-      </section>
-
 
       <footer>
         <p>入力した文章はブラウザの中だけで変換され、どこにも送信されません。</p>
@@ -686,21 +637,6 @@
 
       /* ================= 描画 ================= */
       let plainOut = "";
-      function tweenNum(el, target, fmt, isHTML) {
-        const from = parseFloat(el.dataset.v || "0");
-        el.dataset.v = target;
-        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          if (isHTML) el.innerHTML = fmt(target); else el.textContent = fmt(target);
-          return;
-        }
-        const t0 = performance.now(), dur = 450;
-        (function step(t) {
-          const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-          const v = from + (target - from) * e;
-          if (isHTML) el.innerHTML = fmt(v); else el.textContent = fmt(v);
-          if (k < 1 && parseFloat(el.dataset.v) === target) requestAnimationFrame(step);
-        })(t0);
-      }
       function render() {
         const text = inputEl.value;
         const res = state.mode === "to" ? convertTo(text) : convertFrom(text);
@@ -717,38 +653,9 @@
         plainOut = plain;
         outputEl.innerHTML = html;
 
-        const total = text.replace(/\s/g, "").length;
-        const rate = total ? (res.convOrig / total * 100) : 0;
-        tweenNum($("rateNum"), rate, function (v) { return v.toFixed(1); });
-        const spots = res.counts.zh + res.counts.ko + res.counts.en + res.counts.id;
-        tweenNum($("spotNum"), spots, function (v) { return Math.round(v) + "<small>か所</small>"; }, true);
         const pane = outputEl.closest(".pane");
         if (pane && text) { pane.classList.remove("scanning"); void pane.offsetWidth; pane.classList.add("scanning"); }
         $("inCount").textContent = text.length + "字";
-
-        const order = state.mode === "to" ? ["zh", "ko", "en", "id"] : ["zh", "ko", "en", "id"];
-        $("langCounts").innerHTML = order.map(function (l) {
-          return '<span><span class="dot" style="background:var(--' + l + ')"></span>' + LANG_NAME[l] + " " + res.counts[l] + "</span>";
-        }).join("");
-
-        const n = Math.max(text.length, 1);
-        $("heat").innerHTML = res.segs.filter(function (sg) { return sg.lang; }).map(function (sg) {
-          const left = (sg.pos / n * 100).toFixed(2);
-          const width = Math.max(0.7, (String(sg.orig).length / n * 100)).toFixed(2);
-          return '<i class="h-' + sg.lang + '" style="left:' + left + "%;width:" + width + '%"></i>';
-        }).join("");
-
-        const agg = {};
-        res.segs.forEach(function (sg) {
-          if (!sg.lang) return;
-          const key = sg.orig + ">" + sg.s;
-          if (!agg[key]) agg[key] = { orig: sg.orig, fixed: sg.s, lang: sg.lang, n: 0 };
-          agg[key].n++;
-        });
-        const items = Object.keys(agg).map(function (k) { return agg[k]; });
-        $("detectList").innerHTML = items.length ? items.map(function (it, ix) {
-          return '<span class="mix mix-' + (state.mode === "from" ? "fix" : it.lang) + '" style="padding:2px 8px;--d:' + Math.min(ix * 40, 600) + 'ms">' + esc(it.orig) + " → " + esc(it.fixed) + (it.n > 1 ? " ×" + it.n : "") + "</span>";
-        }).join("") : '<span style="color:var(--ink-2)">混入は検出されませんでした（きれいな日本語です）</span>';
       }
 
       /* ================= UI イベント ================= */
@@ -782,9 +689,6 @@
         $("intensityRow").classList.toggle("hidden", purify);
         $("inLabel").textContent = purify ? "入力（Qwenese）" : "入力（日本語）";
         $("outLabel").textContent = purify ? "出力（日本語）" : "出力（Qwenese）";
-        $("rateCap").textContent = purify ? "浄化率（文字ベース）" : "混入率（文字ベース）";
-        $("spotCap").textContent = purify ? "浄化した箇所" : "混入した箇所";
-        $("heatCap").textContent = purify ? "浄化マップ（文頭 → 文末）" : "混入マップ（文頭 → 文末）";
         buildSamples();
         render();
       }
