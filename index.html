@@ -245,12 +245,23 @@
       @keyframes pop { 0% { opacity: 0; transform: scale(.92); background: var(--accent); color: #fff; } 60% { opacity: 1; } 100% { opacity: 1; transform: scale(1); } }
       @keyframes chipIn { from { opacity: 0; transform: translateY(6px) scale(.95); } to { opacity: 1; transform: none; } }
       @keyframes scanline { 0% { top: 0; opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { top: calc(100% - 3px); opacity: 0; } }
-      header.hero { animation: rise .5s ease both; }
+      header.hero .kicker { animation: rise .5s cubic-bezier(.22,1,.36,1) both; }
+      header.hero h1 { animation: rise .55s cubic-bezier(.22,1,.36,1) .07s both; }
+      header.hero > p { animation: rise .55s cubic-bezier(.22,1,.36,1) .15s both; }
+      @keyframes stampIn { 0% { opacity: 0; transform: scale(1.9) rotate(14deg); } 55% { opacity: 1; transform: scale(.93) rotate(2deg); } 75% { transform: scale(1.04) rotate(5deg); } 100% { opacity: 1; transform: scale(1) rotate(4deg); } }
+      @keyframes inkRing { 0% { opacity: .55; transform: scale(1); } 100% { opacity: 0; transform: scale(1.45); } }
+      .stamp { animation: stampIn .5s cubic-bezier(.22,1,.36,1) .38s backwards; position: relative; }
+      .stamp::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--accent); opacity: 0; animation: inkRing .5s ease-out .82s backwards; pointer-events: none; }
       .controls, .editor, .stats { animation: rise .5s ease both; }
       .editor { animation-delay: .07s; } .stats { animation-delay: .14s; }
       .stamp { transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
       .stamp:hover { transform: rotate(-6deg) scale(1.1); }
-      .mix { animation: pop .38s ease both; animation-delay: var(--d, 0ms); }
+      .mix { animation: pop .38s ease both; animation-delay: var(--d, 0ms); position: relative; }
+      @keyframes under { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+      .output .mix::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; background: var(--accent); transform-origin: left; animation: under .3s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--d, 0ms) + 120ms); }
+      @keyframes pulse { 0% { transform: scale(1); } 40% { transform: scale(1.07); } 100% { transform: scale(1); } }
+      @keyframes draw { to { stroke-dashoffset: 0; } }
+      .mini-btn.copied { animation: pulse .3s ease; }
       #detectList > span { animation: chipIn .35s ease both; animation-delay: var(--d, 0ms); }
       .pane { position: relative; }
       .pane.scanning::after {
@@ -823,14 +834,21 @@
         const text = plainOut.length > 260 ? plainOut.slice(0, 260) + "…" : plainOut;
         window.open("https://x.com/intent/post?text=" + encodeURIComponent(text + "\n\n#Qwenese"), "_blank", "noopener");
       });
+      const copyBtnOrig = $("copyBtn").innerHTML;
+      function copiedFeedback() {
+        const b = $("copyBtn");
+        b.classList.add("copied");
+        b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="24" style="stroke-dasharray:24;stroke-dashoffset:24;animation:draw .3s ease .02s forwards" d="M4 12.5l5 5L20 6.5"/></svg> コピーしました';
+        setTimeout(function () { b.classList.remove("copied"); b.innerHTML = copyBtnOrig; }, 1400);
+      }
       $("copyBtn").addEventListener("click", function () {
         if (!plainOut) { toast("コピーする内容がありません"); return; }
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(plainOut).then(function () { toast("変換結果をコピーしました"); const b = $("copyBtn"); b.classList.add("copied"); setTimeout(function () { b.classList.remove("copied"); }, 900); }, function () { toast("コピーできませんでした"); });
+          navigator.clipboard.writeText(plainOut).then(function () { toast("変換結果をコピーしました"); copiedFeedback(); }, function () { toast("コピーできませんでした"); });
         } else {
           const ta = document.createElement("textarea");
           ta.value = plainOut; document.body.appendChild(ta); ta.select();
-          try { document.execCommand("copy"); toast("変換結果をコピーしました"); } catch (e) { toast("コピーできませんでした"); }
+          try { document.execCommand("copy"); toast("変換結果をコピーしました"); copiedFeedback(); } catch (e) { toast("コピーできませんでした"); }
           ta.remove();
         }
       });
@@ -840,6 +858,24 @@
         clearTimeout(debounce);
         debounce = setTimeout(render, 120);
       });
+
+      /* タイトルロゴのデコード演出：混入文字が本来の字へ収束する */
+      (function () {
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const q = document.querySelector("header.hero h1 .q");
+        if (!q) return;
+        const target = q.textContent;
+        const glyphs = "Qw业务异常생각language推论한";
+        const start = performance.now(), dur = 750;
+        (function tick(now) {
+          const t = Math.min((now - start) / dur, 1);
+          const fixed = Math.floor(t * target.length * 1.4);
+          let s = "";
+          for (let i = 0; i < target.length; i++) s += i < fixed ? target[i] : glyphs[Math.floor(Math.random() * glyphs.length)];
+          q.textContent = s;
+          if (t < 1) requestAnimationFrame(tick); else q.textContent = target;
+        })(start);
+      })();
 
       /* 初期表示：混入した週報を浄化済みにしておく */
       inputEl.value = SAMPLES_FROM[0].text;
