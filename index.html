@@ -387,6 +387,7 @@
     </div>
     <div class="toast" id="toast" role="status"></div>
 
+    <script src="./rev_dict.js"></script>
     <script>
       "use strict";
       /* ================= 変換辞書 =================
@@ -518,9 +519,26 @@
       [["충격","衝撃","ko"],["생각","考え","ko"],["其實","実は","zh"],["的话","なら","zh"],["纳品","納品","zh"],["language","言語","en"],["obtainedし","得","en"],["obtained","得た","en"],["mix","混","en"]].forEach(function (t) {
         REV_WORDS.push({ from: t[0], to: t[1], lang: t[2] });
       });
+      /* モデル由来の逆引き辞書（Qwen4-35B-A3B の埋め込み符号から生成、手書き分が優先） */
+      (function () {
+        if (!window.REV_MODEL) return;
+        const seen = {};
+        REV_WORDS.forEach(function (w) { seen[w.from] = 1; });
+        Object.keys(window.REV_MODEL).forEach(function (from) {
+          if (seen[from]) return;
+          let lang = "zh";
+          if (/[\uac00-\ud7a3]/.test(from)) lang = "ko";
+          else if (/[A-Za-z]/.test(from)) lang = "en";
+          REV_WORDS.push({ from: from, to: window.REV_MODEL[from], lang: lang });
+        });
+      })();
       REV_WORDS.sort(function (a, b) { return b.from.length - a.from.length; });
+      const REV_BY_FIRST = {};
+      REV_WORDS.forEach(function (w) { (REV_BY_FIRST[w.from[0]] = REV_BY_FIRST[w.from[0]] || []).push(w); });
       const REV_CHARS = {};
-      Object.keys(CHAR_MAP).forEach(function (k) { if (!REV_CHARS[CHAR_MAP[k]]) REV_CHARS[CHAR_MAP[k]] = k; });
+      /* 簡体字でありながら日本語の字でもある字は、単字では戻さない（誤変換防止。語レベルの辞書で拾う） */
+      const REV_CHAR_SKIP = "与个于云从价准后听广机气系范里陷";
+      Object.keys(CHAR_MAP).forEach(function (k) { const v = CHAR_MAP[k]; if (REV_CHAR_SKIP.indexOf(v) < 0 && !REV_CHARS[v]) REV_CHARS[v] = k; });
 
       /* ================= サンプル文 ================= */
       const SAMPLES_TO = [
@@ -623,11 +641,18 @@
         const n = text.length;
         while (i < n) {
           let w = null;
-          for (let k = 0; k < REV_WORDS.length; k++) {
-            const cand = REV_WORDS[k];
-            if (text.startsWith(cand.from, i)) { w = cand; break; }
+          const cands = REV_BY_FIRST[text[i]];
+          if (cands) {
+            for (let k = 0; k < cands.length; k++) {
+              if (text.startsWith(cands[k].from, i)) { w = cands[k]; break; }
+            }
           }
           if (w) {
+            /* 外国語トークンの前に付けられた空白は、日本語文脈では飲み込む */
+            if (/[A-Za-z\uac00-\ud7a3\u0400-\u04FF]/.test(w.from) && segs.length > 1) {
+              const last = segs[segs.length - 1], prev = segs[segs.length - 2];
+              if (!last.lang && last.s === " " && prev.s && /[^\x00-\x7F]$/.test(prev.s)) segs.pop();
+            }
             segs.push({ s: w.to, orig: w.from, lang: "fix", pos: i });
             counts[w.lang]++; convOrig += w.from.length; i += w.from.length;
             continue;
