@@ -1,0 +1,16 @@
+Qwenese逆翻訳 (Qwenese Reverse Translator)
+https://qwenese.mct-official.com/
+
+The reverse-conversion dictionary bundled with this site (rev_dict.js)
+was generated from embedding sign-table data derived from:
+
+  Qwen/Qwen4-35B-A3B
+  Copyright Alibaba Cloud / Qwen team
+  Licensed under the Apache License, Version 2.0 (see LICENSE)
+  https://huggingface.co/Qwen/Qwen4-35B-A3B
+
+The sign-table data used for generation is the data published by
+Qwenese Translator (https://qwenese.localllm.cloud/), created by
+@Iamwonderingif (https://x.com/Iamwonderingif). This site is an
+unofficial, independent project and is not affiliated with Alibaba,
+the Qwen team, or the Qwenese Translator author.
