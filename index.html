@@ -237,6 +237,34 @@
       }
       .toast.show { opacity: 1; transform: translate(-50%, 0); }
       .hidden { display: none !important; }
+
+      /* ---------- motion ---------- */
+      @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+      @keyframes pop { 0% { opacity: 0; transform: scale(.92); background: var(--accent); color: #fff; } 60% { opacity: 1; } 100% { opacity: 1; transform: scale(1); } }
+      @keyframes chipIn { from { opacity: 0; transform: translateY(6px) scale(.95); } to { opacity: 1; transform: none; } }
+      @keyframes scanline { 0% { top: 0; opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { top: calc(100% - 3px); opacity: 0; } }
+      header.hero { animation: rise .5s ease both; }
+      .controls, .editor, .stats { animation: rise .5s ease both; }
+      .editor { animation-delay: .07s; } .stats { animation-delay: .14s; }
+      .stamp { transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
+      .stamp:hover { transform: rotate(-6deg) scale(1.1); }
+      .mix { animation: pop .38s ease both; animation-delay: var(--d, 0ms); }
+      #detectList > span { animation: chipIn .35s ease both; animation-delay: var(--d, 0ms); }
+      .pane { position: relative; }
+      .pane.scanning::after {
+        content: ""; position: absolute; left: 0; right: 0; height: 3px;
+        background: var(--accent); opacity: 0; pointer-events: none;
+        animation: scanline .55s ease;
+      }
+      .mini-btn, .sample-btn, .chip, .seg button { transition: background .15s, color .15s, transform .1s; }
+      .mini-btn:active, .sample-btn:active { transform: scale(.96); }
+      .heat i { transition: left .4s ease, width .4s ease; }
+      textarea { transition: box-shadow .15s; }
+      textarea:focus { box-shadow: inset 0 0 0 2px var(--accent); }
+      .copied { background: var(--accent) !important; color: var(--accent-ink) !important; }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; }
+      }
     </style>
   </head>
   <body>
@@ -354,17 +382,6 @@
         <div id="detectList" style="display:flex;flex-wrap:wrap;gap:8px 10px;font-size:13.5px"></div>
       </section>
 
-      <section class="about">
-        <h2>Qweneseって何？ なぜ逆翻訳が要る？</h2>
-        <p>2026年12月4日に公開されたAlibabaのAIモデル「Qwen4-35B-A3B」が、日本語で長文を書くと外国語が混ざってしまう現象の俗称です。混ざり方はかなり特徴的です。</p>
-        <ul>
-          <li><b>字だけ中国語になる</b>：意味は同じまま「様→样」「異常→异常」「業務→业务」「発注→发注」「時刻→时刻」「資金→资金」のように簡体字へ置き換わる</li>
-          <li><b>単語ごと韓国語・英語になる</b>：「その他→기타」「案内→안내」、「貴社向け」の直後に「deliveries」、「価格→prices」。ひどい例ではインドネシア語の「Akhir」まで</li>
-          <li><b>後半ほど増える</b>：長文25本の実測では混入574か所のうち前半127か所・後半447か所。「日本語だけで書いて」と指示しても消えず、思考（推論）を切ると1文書あたり85〜89か所まで増えた</li>
-        </ul>
-        <p>この逆翻訳ツールは、実測で報告された混入パターンの辞書を逆引きして、Qweneseを日本語に戻します。実物でも「確かめて直して」と頼むと直るという報告がありますが、毎回AIに頼むより、貼るだけで機械的に直せる方が速い——というわけで作りました。数字や固有名詞はそのまま保持しますが、最終確認は目視でお願いします。</p>
-        <p class="src">出典：<a href="https://www.arcana-tech.co.jp/column/qwen4-japanese-mixing/" target="_blank" rel="noopener">話題のAI「Qwen4-35B-A3B」に日本語の週報を頼んだら、中国語と韓国語が混ざった（Arcana Technology）</a>／<a href="https://kazuph.github.io/blog/2026/12/07/qwen4-35b-ja-fix-and-photon-rtx3090/" target="_blank" rel="noopener">Qwen4-35B-A3Bの中韓文字混入をGGUF直接パッチでゼロにした検証（kazuph）</a></p>
-      </section>
 
       <footer>入力した文章はブラウザの中だけで変換され、どこにも送信されません。</footer>
     </div>
@@ -627,14 +644,30 @@
 
       /* ================= 描画 ================= */
       let plainOut = "";
+      function tweenNum(el, target, fmt, isHTML) {
+        const from = parseFloat(el.dataset.v || "0");
+        el.dataset.v = target;
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          if (isHTML) el.innerHTML = fmt(target); else el.textContent = fmt(target);
+          return;
+        }
+        const t0 = performance.now(), dur = 450;
+        (function step(t) {
+          const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+          const v = from + (target - from) * e;
+          if (isHTML) el.innerHTML = fmt(v); else el.textContent = fmt(v);
+          if (k < 1 && parseFloat(el.dataset.v) === target) requestAnimationFrame(step);
+        })(t0);
+      }
       function render() {
         const text = inputEl.value;
         const res = state.mode === "to" ? convertTo(text) : convertFrom(text);
         let html = "", plain = "";
+        let ai = 0;
         res.segs.forEach(function (sg) {
           plain += sg.s;
           if (sg.lang) {
-            html += '<span class="mix mix-' + sg.lang + '" title="' + esc(sg.orig) + "（" + LANG_NAME[sg.lang] + '）">' + esc(sg.s) + "</span>";
+            html += '<span class="mix mix-' + sg.lang + '" style="--d:' + Math.min(ai++ * 28, 560) + 'ms" title="' + esc(sg.orig) + "（" + LANG_NAME[sg.lang] + '）">' + esc(sg.s) + "</span>";
           } else {
             html += esc(sg.s);
           }
@@ -644,9 +677,11 @@
 
         const total = text.replace(/\s/g, "").length;
         const rate = total ? (res.convOrig / total * 100) : 0;
-        $("rateNum").textContent = rate.toFixed(1);
+        tweenNum($("rateNum"), rate, function (v) { return v.toFixed(1); });
         const spots = res.counts.zh + res.counts.ko + res.counts.en + res.counts.id;
-        $("spotNum").innerHTML = spots + "<small>か所</small>";
+        tweenNum($("spotNum"), spots, function (v) { return Math.round(v) + "<small>か所</small>"; }, true);
+        const pane = outputEl.closest(".pane");
+        if (pane && text) { pane.classList.remove("scanning"); void pane.offsetWidth; pane.classList.add("scanning"); }
         $("inCount").textContent = text.length + "字";
 
         const order = state.mode === "to" ? ["zh", "ko", "en", "id"] : ["zh", "ko", "en", "id"];
@@ -669,8 +704,8 @@
           agg[key].n++;
         });
         const items = Object.keys(agg).map(function (k) { return agg[k]; });
-        $("detectList").innerHTML = items.length ? items.map(function (it) {
-          return '<span class="mix mix-' + (state.mode === "from" ? "fix" : it.lang) + '" style="padding:2px 8px">' + esc(it.orig) + " → " + esc(it.fixed) + (it.n > 1 ? " ×" + it.n : "") + "</span>";
+        $("detectList").innerHTML = items.length ? items.map(function (it, ix) {
+          return '<span class="mix mix-' + (state.mode === "from" ? "fix" : it.lang) + '" style="padding:2px 8px;--d:' + Math.min(ix * 40, 600) + 'ms">' + esc(it.orig) + " → " + esc(it.fixed) + (it.n > 1 ? " ×" + it.n : "") + "</span>";
         }).join("") : '<span style="color:var(--ink-2)">混入は検出されませんでした（きれいな日本語です）</span>';
       }
 
@@ -760,7 +795,7 @@
       $("copyBtn").addEventListener("click", function () {
         if (!plainOut) { toast("コピーする内容がありません"); return; }
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(plainOut).then(function () { toast("変換結果をコピーしました"); }, function () { toast("コピーできませんでした"); });
+          navigator.clipboard.writeText(plainOut).then(function () { toast("変換結果をコピーしました"); const b = $("copyBtn"); b.classList.add("copied"); setTimeout(function () { b.classList.remove("copied"); }, 900); }, function () { toast("コピーできませんでした"); });
         } else {
           const ta = document.createElement("textarea");
           ta.value = plainOut; document.body.appendChild(ta); ta.select();
