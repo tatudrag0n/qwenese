@@ -1,5 +1,7 @@
 # Qwenese逆翻訳
 
+> **Qwenese Reverse Translator** — restores garbled "Qwenese" output (Japanese mixed with Simplified Chinese, Korean, and English fragments from Qwen-family models) back into clean Japanese. Runs entirely in your browser; your text is never sent anywhere. Live: https://qwenese.mct-official.com/
+
 Qwen系AIが出力した「Qwenese」（日本語に簡体字・韓国語・英語が混ざった文章）を、きれいな日本語に戻す逆翻訳ツールです。
 
 - 簡体字化した漢字語（业务→業務、异常→異常、资料→資料など）を辞書で逆引きして復元
